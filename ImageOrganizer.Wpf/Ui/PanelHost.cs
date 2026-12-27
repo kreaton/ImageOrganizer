@@ -42,7 +42,7 @@ public sealed class PanelParts
 
 /// <summary>
 /// Puts a preview and map (<see cref="FilePanel"/>) beside a pane's list, or in a window of its own on another screen,
-/// and remembers which. The Files and Duplicates panes each have one.
+/// and remembers which. The Files, Duplicates and Compare panes each have one.
 /// </summary>
 public sealed class PanelHost
 {

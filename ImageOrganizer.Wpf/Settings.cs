@@ -32,6 +32,11 @@ public sealed class Settings
     public int DuplicateDistance { get; set; } = 4;
     public bool DuplicateList { get; set; }
     public bool DuplicateUseFilter { get; set; } = true;
+    public string? CompareFolder { get; set; }
+    public bool CompareContents { get; set; } = true;
+    /// <summary>What is ticked for when the contents aren't compared.</summary>
+    public CompareBy CompareKeys { get; set; } = CompareBy.Name | CompareBy.Size | CompareBy.Date;
+    public bool CompareUseFilter { get; set; } = true;
     public bool FixUseFilter { get; set; } = true;
     public bool SetDatesOnCopy { get; set; }
 
@@ -51,6 +56,7 @@ public sealed class Settings
     // The preview and map beside the lists of files.
     public PanelSettings FilesPanel { get; set; } = new();
     public PanelSettings DuplicatesPanel { get; set; } = new();
+    public PanelSettings ComparePanel { get; set; } = new();
 
     // How versions up to 3.0.5 kept FilesPanel: read, but not written any more.
     public bool ShowFilesPanel { set => FilesPanel.Shown = value; }

@@ -136,7 +136,6 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
@@ -147,21 +146,22 @@
             <StackPanel x:Name="TabStrip" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"
                         IsEnabled="{Binding IsEnabled, ElementName=Tabs}" />
 
-            <!-- The database everything works on: its folder and name. Click to change it on the Scan tab -->
-            <Button x:Name="DatabaseButton" Grid.Column="2" Style="{StaticResource TitleButton}" Margin="18,0,0,0" Click="OnDatabaseButton"
+            <!-- The database everything works on: its folder and name. Click to change it on the Scan tab.
+                 In a narrow window its name is cut short, so that the window buttons stay in sight -->
+            <Button x:Name="DatabaseButton" Grid.Column="2" Style="{StaticResource TitleButton}" Margin="18,0,0,0" HorizontalAlignment="Left" Click="OnDatabaseButton"
                     ToolTip="The database everything works on: click to change it on the Scan tab">
-                <StackPanel Orientation="Horizontal">
+                <DockPanel>
                     <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE8F1;" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0" />
                     <TextBlock x:Name="DatabaseName" FontWeight="SemiBold" VerticalAlignment="Center" Text="No database"
                                MaxWidth="260" TextTrimming="CharacterEllipsis" />
-                </StackPanel>
+                </DockPanel>
             </Button>
 
-            <Button Grid.Column="4" Style="{StaticResource TitleButton}" Margin="0,0,6,0" Click="OnAbout" ToolTip="About Image Organizer (F1)"
+            <Button Grid.Column="3" Style="{StaticResource TitleButton}" Margin="0,0,6,0" Click="OnAbout" ToolTip="About Image Organizer (F1)"
                     AutomationProperties.Name="About">
                 <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE946;" FontSize="14" />
             </Button>
-            <StackPanel Grid.Column="5" Orientation="Horizontal">
+            <StackPanel Grid.Column="4" Orientation="Horizontal">
                 <Button Style="{StaticResource CaptionButton}" Content="&#xE921;" Click="OnMinimize" AutomationProperties.Name="Minimize" ToolTip="Minimize" />
                 <Button x:Name="MaximizeButton" Style="{StaticResource CaptionButton}" Content="&#xE922;" Click="OnMaximize" AutomationProperties.Name="Maximize" ToolTip="Maximize" />
                 <Button Style="{StaticResource CloseButton}" Content="&#xE8BB;" Click="OnCloseWindow" AutomationProperties.Name="Close" ToolTip="Close" />
@@ -191,6 +191,11 @@
             <!-- ============================================================ Duplicates -->
             <TabItem Header="Duplicates">
                 <panes:DuplicatesPane x:Name="DuplicatesPane" />
+            </TabItem>
+
+            <!-- ============================================================ Compare -->
+            <TabItem Header="Compare">
+                <panes:ComparePane x:Name="ComparePane" />
             </TabItem>
 
             <!-- ============================================================ Fix -->

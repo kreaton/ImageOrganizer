@@ -174,7 +174,7 @@ public static class Scanner
         return result;
     }
 
-    private static bool IsInAny(string path, List<string> folders) =>
+    internal static bool IsInAny(string path, IReadOnlyList<string> folders) =>
         folders.Any(f => path.StartsWith(Path.TrimEndingDirectorySeparator(f) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>"D:\Photos\" → "D:\Photos"; a drive root keeps its backslash.</summary>
@@ -202,7 +202,9 @@ public static class Scanner
     /// The files in a folder and everything below it. Folders are listed one at a time, so that those that can't be
     /// listed are known: they are counted, added to <paramref name="unread"/> and skipped.
     /// </summary>
-    private static IEnumerable<FoundFile> Enumerate(string root, bool includeHidden, Counters counters, List<string> unread)
+    /// <param name="skip">Folders to leave out.</param>
+    internal static IEnumerable<FoundFile> Enumerate(string root, bool includeHidden, Counters? counters, List<string> unread,
+        IReadOnlyList<string>? skip = null)
     {
         var options = new EnumerationOptions
         {
@@ -216,12 +218,14 @@ public static class Scanner
         var folders = new Queue<string>([root]);
         while (folders.TryDequeue(out var folder))
         {
+            if (skip?.Contains(folder, StringComparer.OrdinalIgnoreCase) == true)
+                continue;
             using var files = new FileEnumerator(folder, options, folders);
             while (files.MoveNext())
                 yield return files.Current;
             if (!files.Failed)
                 continue;
-            counters.AddError();
+            counters?.AddError();
             unread.Add(folder);
         }
     }

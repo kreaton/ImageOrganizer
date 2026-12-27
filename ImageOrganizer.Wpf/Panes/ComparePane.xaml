@@ -1,0 +1,78 @@
+<UserControl x:Class="ImageOrganizer.Wpf.Panes.ComparePane"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:ImageOrganizer.Wpf.Ui"
+             AllowDrop="True" DragOver="OnPaneDragOver" Drop="OnPaneDrop">
+    <DockPanel Margin="0,10,0,0">
+        <TextBlock DockPanel.Dock="Top" Style="{StaticResource Hint}" Margin="0,0,0,8" TextWrapping="Wrap"
+                   Text="Finds which of your files another folder has too, so you can remove them here and keep the ones there. The other folder can be one you have scanned or any other, such as a backup drive. Nothing in it is changed." />
+        <Grid DockPanel.Dock="Top">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" MaxWidth="620" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock Text="Files here" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <ComboBox x:Name="HereBox" Grid.Column="1" AutomationProperties.Name="Files here"
+                      ToolTip="The files that can be removed: those of one scanned folder, or of all of them except the other folder" />
+            <CheckBox x:Name="UseFilterBox" Grid.Column="2" Grid.ColumnSpan="2" Content="Only files matching the Files filters" Margin="16,0,0,0" VerticalAlignment="Center"
+                      ToolTip="Compare only the files that fit the criteria on the Files tab. The list shown follows when you change the criteria. Without criteria, every file takes part" />
+            <TextBlock Grid.Row="1" Text="Other folder" VerticalAlignment="Center" Margin="0,6,12,0" />
+            <ComboBox x:Name="OtherBox" Grid.Row="1" Grid.Column="1" Margin="0,6,0,0" IsEditable="True" IsTextSearchEnabled="False" PreviewKeyDown="OnOtherKeyDown"
+                      AutomationProperties.Name="Other folder"
+                      ToolTip="The folder to compare with, and everything below it: pick a scanned folder, type or browse to any other, or drop one on this page. Its files are kept" />
+            <Button Grid.Row="1" Grid.Column="2" Content="Browse..." MinWidth="96" Margin="16,6,0,0" Click="OnBrowse" />
+            <TextBlock Grid.Row="2" Text="Match by" VerticalAlignment="Center" Margin="0,6,12,0" />
+            <StackPanel Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3" Orientation="Horizontal" Margin="0,6,0,0">
+                <RadioButton x:Name="ContentsMode" GroupName="CompareBy" Content="contents (certain)" Margin="0,0,16,0" IsChecked="True" Checked="OnModeChanged"
+                             ToolTip="Whatever the names and dates are. Reads the files whose size is the same on both sides, unless their hash (SHA-256) is known" />
+                <RadioButton x:Name="KeysMode" GroupName="CompareBy" Content="the same (quick, probable):" Margin="0,0,12,0" Checked="OnModeChanged"
+                             ToolTip="Reads nothing, so it is quick on a slow drive and works for online-only files, but different files can share all that is ticked" />
+                <CheckBox x:Name="NameBox" Content="name" Margin="0,0,12,0" MinWidth="0" />
+                <CheckBox x:Name="SizeBox" Content="size" Margin="0,0,12,0" MinWidth="0" />
+                <CheckBox x:Name="DateBox" Content="file date" MinWidth="0" ToolTip="The date modified, as in Explorer, to within 2 seconds. It usually stays the same when a file is copied, but not when it is downloaded" />
+            </StackPanel>
+        </Grid>
+        <DockPanel DockPanel.Dock="Top" Margin="0,10,0,0">
+            <Button Content="Compare" MinWidth="96" Style="{StaticResource AccentButtonStyle}" Click="OnCompare" />
+            <Button Content="Select all" Margin="8,0,0,0" Click="OnSelectAll" ToolTip="Select every file listed (Ctrl+A in the list)" />
+            <TextBlock x:Name="StatusText" Style="{StaticResource Hint}" Margin="16,0,0,0" TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+        <StackPanel x:Name="Views" DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,8,0,8">
+            <RadioButton x:Name="BothView" GroupName="CompareView" Style="{StaticResource {x:Type ToggleButton}}" IsChecked="True" Checked="OnViewChanged"
+                         ToolTip="Files here that the other folder has too: these can go" />
+            <RadioButton x:Name="HereView" GroupName="CompareView" Style="{StaticResource {x:Type ToggleButton}}" Margin="4,0,0,0" Checked="OnViewChanged"
+                         ToolTip="Files here that the other folder doesn't have" />
+            <RadioButton x:Name="ThereView" GroupName="CompareView" Style="{StaticResource {x:Type ToggleButton}}" Margin="4,0,0,0" Checked="OnViewChanged"
+                         ToolTip="Files in the other folder that aren't among the files compared" />
+            <RadioButton x:Name="UnknownView" GroupName="CompareView" Style="{StaticResource {x:Type ToggleButton}}" Margin="4,0,0,0" Checked="OnViewChanged"
+                         ToolTip="Files here that couldn't be compared, and why" />
+        </StackPanel>
+        <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+            <TextBlock Text="Selected files:" Style="{StaticResource Hint}" Margin="0,0,8,0" />
+            <Button x:Name="CopyButton" Content="Copy to..." Margin="0,0,8,0" Click="OnCopy" />
+            <Button x:Name="MoveButton" Content="Move to..." Margin="0,0,8,0" Click="OnMove" />
+            <Button x:Name="DeleteButton" Content="Delete" Margin="0,0,8,0" Click="OnDelete" ToolTip="To the Recycle Bin (Del). Checks first that each copy is still there" />
+            <Button Content="Show in Explorer" Margin="16,0,8,0" Click="OnShowInExplorer" />
+            <Button x:Name="ShowCopyButton" Content="Show the copy" Margin="0,0,8,0" Click="OnShowCopy" ToolTip="Show the copy in the other folder in Explorer" />
+            <Button Content="Export CSV..." Margin="16,0,8,0" Click="OnExportCsv" ToolTip="The selected files, or the list as shown when none is selected" />
+            <ToggleButton x:Name="PanelToggle" Content="Preview and map" Margin="16,0,8,0" IsChecked="True" />
+        </WrapPanel>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MinWidth="300" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition x:Name="PanelColumn" Width="460" MinWidth="0" />
+            </Grid.ColumnDefinitions>
+            <DataGrid x:Name="RowsGrid" MouseDoubleClick="OnRowDoubleClick" PreviewKeyDown="OnRowKeyDown" SelectionChanged="OnSelectionChanged" />
+            <GridSplitter x:Name="Splitter" Grid.Column="1" Width="6" HorizontalAlignment="Stretch" Background="Transparent" />
+            <ui:FilePanel x:Name="DockedPanel" Grid.Column="2" />
+        </Grid>
+    </DockPanel>
+</UserControl>

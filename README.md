@@ -8,7 +8,7 @@
 
 ⭐ If Image Organizer earns a place on your machine, [star it on GitHub](https://github.com/kreaton/ImageOrganizer) — it's free, made by one developer, and stars are how other people find it. I'd also be grateful if you <a href="https://www.buymeacoffee.com/phejndorf"><img src="https://img.shields.io/badge/buy%20me%20a%20coffee-FFDD00?style=flat&logo=buymeacoffee&logoColor=black" alt="buy me a coffee ☕" align="top"></a> to show your appreciation.
 
-⬇️ **[Download the installer](https://github.com/kreaton/ImageOrganizer/releases/latest/download/ImageOrganizer-win-Setup.exe)** · [How to install](#install)
+⬇️ **[Download the installer](https://github.com/kreaton/ImageOrganizer/releases/latest/download/ImageOrganizer-win-Setup.exe)** · [How to install](#install) · 📖 **[User’s booklet (PDF)](docs/ImageOrganizer-booklet.pdf)**
 
 <img src="ImageOrganizer.Wpf/Assets/ImageOrganizer-256.png" alt="Image Organizer icon" width="96" align="right" />
 
@@ -46,7 +46,7 @@ Sort a photo library into year and month folders in five minutes:
 
 Optional: on **Places**, **Download from GeoNames...** and **Load index** before you scan, so photos with GPS get a place name you can filter, sort and export by.
 
-[The panes](#the-panes) explains everything else, one pane at a time.
+The [user’s booklet](docs/ImageOrganizer-booklet.pdf) explains the program in plain words, job by job, with pictures; it is A5, so it prints well as a booklet ([ODT](docs/ImageOrganizer-booklet.odt) to edit). [The panes](#the-panes) below has every option, one pane at a time.
 
 ## The panes
 
@@ -56,6 +56,7 @@ The panes are the words along the coloured bar at the top. After them comes the 
 |---|---|---|
 | [Files](#files) | Find photos and other files, see them on a map, copy, move, rename or delete them | Only with the buttons below the list |
 | [Duplicates](#duplicates) | Find copies and photos that look alike, and remove the extra ones | Only when you delete or move |
+| [Compare](#compare) | See which files another folder has too, and remove them from here | Only when you delete or move |
 | [Fix](#fix) | Correct file dates and wrong extensions, find broken photos and videos | Only with the button after **Select all** |
 | [Export](#export) | Copy or move a whole library into folders by date, camera or place | Writes to the output folder; the originals stay, unless you choose to move them |
 | [Statistics](#statistics) | See what is on a drive | No |
@@ -83,7 +84,7 @@ Fill in any of the boxes at the top and choose **Search**, or press Enter in a b
 | Quality | Photos by their [quality check](#scan). Pick a preset such as **Good**, **Very blurry** or **Damaged**, tick the problems to find (any of them fits), and set limits for sharpness, brightness and contrast with the sliders or by typing. It counts the files that fit as you go |
 | SQL | Anything else, as the part after WHERE in `SELECT … FROM file_view WHERE …`. **Build...** makes it for you from ticked columns, and counts the matches |
 
-These criteria can also limit what **Duplicates**, **Fix** and **Export** work on.
+These criteria can also limit what **Duplicates**, **Compare**, **Fix** and **Export** work on.
 
 **The list.** **Select all**, next to **Search**, selects every file listed, so you can Ctrl-click the few to leave out. Double-click or Enter opens a file, Del deletes, Ctrl+C copies the paths, and you can drag files out to another program. **File date** says *differs* when the best date isn't the file's own modified date, so dates found in the metadata stand out.
 
@@ -116,6 +117,23 @@ Show the groups as **Thumbnails** or as a **List**. In thumbnails, Ctrl- or Shif
 
 **The preview and map** beside the groups work as they do on [Files](#files), and show the photo selected. Full screen (F11, or click the photo; in thumbnails also double-click or Enter) goes through the photos of its group with ←/→, or through the selected ones when there are several. The photo you stop at is then the one selected.
 
+### Compare
+
+![The Compare pane: 10 of 16 files of a phone import are in the library already](images/compare.png)
+
+Removes duplicates across folders: it finds which files **here** the **other folder** has too, so they can go here and stay there. For instance a phone import that is mostly in the library already, or an old backup. Nothing in the other folder is changed.
+
+| Choice | What it does |
+|---|---|
+| Files here | The files that can be removed: those of one scanned folder, or of **All folders** |
+| Other folder | The folder that keeps its files, with everything below it. One that has been scanned, or any other: **Browse...**, type it, or drop it on the page. It is read as it is on the disk now |
+| Match by **contents** | Certain, whatever the names. Reads only files whose size is found on both sides, and uses and stores the same SHA-256 as **Duplicates** |
+| Match by **the same** name, size, file date | Any mix of the three. Reads nothing, so it is quick and works for online-only files, but is only probable: different files can share all that is ticked. The file date is the date modified, to within 2 seconds, since some drives round it. Copying a file usually keeps it, downloading doesn't |
+
+**Compare** gives four lists: **In both**, with where the copy is; **Only here**; **Only in the other folder**; and **Not compared**, with the reason (online-only, empty, changed since the scan...). To clean up, choose **In both**, **Select all** and **Delete**. To see whether a backup is complete, compare the library with it and look at **Only here**; **Copy to...** brings over what is missing.
+
+The two sides never overlap. Files in the other folder don't count as files here, even when both are in the database. The exception is a scanned folder inside the other folder: it is compared with the rest of that folder. A file that is reached in two ways, through a mapped drive, a link or a hard link, isn't a copy of itself. And right before deleting, each file and its copy are checked again: if either is gone or changed, the file is left alone.
+
 ### Fix
 
 ![The Fix pane, listing files whose dates differ from when they were taken](images/fix.png)
@@ -128,7 +146,7 @@ Choose what to fix and **Preview**, which lists the files and what would change.
 | Extensions | Renames files whose contents don't fit their extension, such as a PNG or HEIC named .jpg, together with an XMP sidecar |
 | Invalid files | Finds photos and videos that are empty, unreadable or cut off, and deletes them. **Check JPEGs now** reads the JPEGs to the end to find the cut-off ones, unless the scan did |
 
-The contents of a file are never changed. The earlier dates and names are kept only in the **Log**, so save it if you may want them back. **Only files matching the Files filters** is ticked at first, as on **Duplicates**: the list has only files that fit the criteria on **Files**, and follows when you change them.
+The contents of a file are never changed. The earlier dates and names are kept only in the **Log**, so save it if you may want them back. **Only files matching the Files filters** is ticked at first, as on **Duplicates** and **Compare**: the list has only files that fit the criteria on **Files**, and follows when you change them.
 
 ### Export
 

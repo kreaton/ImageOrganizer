@@ -39,6 +39,7 @@ public partial class MainWindow : Window
         ScanPane.Attach(this);
         LogPane.Attach(this);
         DuplicatesPane.Attach(this);
+        ComparePane.Attach(this);
         FixPane.Attach(this);
         Export.Attach(this);
         PlacesPane.Attach(this);
@@ -180,6 +181,7 @@ public partial class MainWindow : Window
     {
         FilesPane.Clear();
         DuplicatesPane.Clear();
+        ComparePane.Clear();
         FixPane.Clear();
         Export.Clear();
         StatisticsPane.Clear();
@@ -215,6 +217,7 @@ public partial class MainWindow : Window
         }
         ScanPane.ShowRoots(_roots);
         FilesPane.ShowRoots(_roots);
+        ComparePane.ShowRoots(_roots);
         StatisticsPane.ShowRoots(_roots);
     }
 
@@ -323,6 +326,7 @@ public partial class MainWindow : Window
         Export.KeepSettings();
         FilesPane.PrepareToClose();
         DuplicatesPane.PrepareToClose();
+        ComparePane.PrepareToClose();
         _settings.Save();
         DatabaseLocation.TidyUp(_loadedDatabase);
     }
@@ -447,6 +451,7 @@ public partial class MainWindow : Window
     {
         FilesPane.FollowMoves(moved);
         DuplicatesPane.FollowMoves(moved);
+        ComparePane.FollowMoves(moved);
         FixPane.FollowMoves(moved);
     }
 
@@ -456,6 +461,7 @@ public partial class MainWindow : Window
         var ids = gone.Select(r => r.Id).ToHashSet();
         FilesPane.RemoveFiles(ids);
         DuplicatesPane.RemoveFiles(ids);
+        ComparePane.RemoveFiles(ids);
         FixPane.RemoveFiles(ids);
     }
 }

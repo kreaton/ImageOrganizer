@@ -72,6 +72,14 @@ public sealed class FileRow
 
     /// <summary>Set by the look-alike search: how many of the 64 dHash bits differ from the group's first photo.</summary>
     public int? Distance { get; set; }
+
+    /// <summary>Set by <see cref="FolderCompare"/>: a copy of the file in the other folder, its size and when it was modified.</summary>
+    public string? Other { get; set; }
+    public long OtherSize { get; set; }
+    public string? OtherModifiedUtc { get; set; }
+
+    /// <summary>Set by <see cref="FolderCompare"/>: why the file couldn't be compared.</summary>
+    public string? Note { get; set; }
 }
 
 /// <summary>What to list. Empty properties don't filter.</summary>
@@ -297,7 +305,7 @@ public static class FileQuery
 
     private static string? Clean(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 
-    private static string Escape(string text) => text.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
+    internal static string Escape(string text) => text.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
 
     /// <summary>IMG_*.jpg → IMG\_%.jpg</summary>
     private static string Like(string pattern)

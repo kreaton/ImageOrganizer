@@ -1,6 +1,3 @@
-using System.Security.Cryptography;
-using System.Threading.Channels;
-
 namespace ImageOrganizer.Core;
 
 /// <summary>What files must share to count as duplicates of each other.</summary>
@@ -244,76 +241,8 @@ public static class Duplicates
         if (toHash.Count == 0)
             return 0;
 
-        using var connection = Schema.Open(databasePath);
-        // Also stops the hashing when the hashes can't be stored, or it would wait for the writer forever.
-        using var stopping = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        var hashes = Channel.CreateBounded<(long Id, string Hash, string Modified)>(1000);
-        var hashed = 0;
-        var done = 0;
-        var writer = Task.Run(async () =>
-        {
-            var transaction = connection.BeginTransaction();
-            using var command = connection.CreateCommand();
-            // Only when the file is unchanged since the scan, or the hash would describe other contents.
-            command.CommandText = "UPDATE files SET sha256 = @hash WHERE id = @id AND modified_utc = @modified";
-            var hash = command.Parameters.Add("@hash", Microsoft.Data.Sqlite.SqliteType.Text);
-            var id = command.Parameters.Add("@id", Microsoft.Data.Sqlite.SqliteType.Integer);
-            var modified = command.Parameters.Add("@modified", Microsoft.Data.Sqlite.SqliteType.Text);
-            var pending = 0;
-            try
-            {
-                await foreach (var item in hashes.Reader.ReadAllAsync())
-                {
-                    command.Transaction = transaction;
-                    hash.Value = item.Hash;
-                    id.Value = item.Id;
-                    modified.Value = item.Modified;
-                    hashed += command.ExecuteNonQuery();
-                    if (++pending >= 200)
-                    {
-                        transaction.Commit();
-                        transaction.Dispose();
-                        transaction = connection.BeginTransaction();
-                        pending = 0;
-                    }
-                }
-            }
-            catch
-            {
-                stopping.Cancel();
-                throw;
-            }
-            finally
-            {
-                transaction.Commit();
-                transaction.Dispose();
-            }
-        });
-
-        try
-        {
-            await Parallel.ForEachAsync(toHash,
-                new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, parallelism), CancellationToken = stopping.Token },
-                async (file, token) =>
-                {
-                    try
-                    {
-                        await using var stream = Extractor.OpenRead(file.Path);
-                        var hash = Convert.ToHexStringLower(await SHA256.HashDataAsync(stream, token));
-                        await hashes.Writer.WriteAsync((file.Id, hash, file.ModifiedUtc ?? ""), token);
-                    }
-                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                    {
-                        // Gone or locked: it simply stays unhashed.
-                    }
-                    progress?.Report(new OperationProgress(Interlocked.Increment(ref done), toHash.Count, file.Path));
-                });
-        }
-        finally
-        {
-            hashes.Writer.Complete();
-            await writer;
-        }
-        return hashed;
+        var (_, stored) = await FileHashes.ReadAsync(databasePath, toHash.Select(f => new HashJob(f.Path, f.Id, f.ModifiedUtc ?? "")).ToList(),
+            parallelism, progress, cancellationToken);
+        return stored;
     }
 }
