@@ -79,7 +79,7 @@ Fill in any of the boxes at the top and choose **Search**, or press Enter in a b
 | Folder, Folder in | Part of the folder's path; one of the scanned folders |
 | Extensions, Kinds | Files with any of the values: tick them in the list, or type them, such as `jpg jpeg heic`. **All except those ticked**, or `not jpg jpeg heic`, finds everything else |
 | Date | The [best date](#dates): when a photo or video was taken. Click a year, then a month or day to narrow it, or type a period: `2001`, `2001-03`, `2001-2005`, or `2001-` for that year and later |
-| Camera | One of the cameras in the database, **Any**, or *(none)* for files without a camera |
+| Camera | Files from any of the cameras: tick them in the list, or type them with commas between, such as `Apple iPhone 6, Canon EOS 5D`. *(none)* is files without a camera, and **All except those ticked** works here too |
 | Size, Country, Region, Place, GPS | What they say |
 | Quality | Photos by their [quality check](#scan). Pick a preset such as **Good**, **Very blurry** or **Damaged**, tick the problems to find (any of them fits), and set limits for sharpness, brightness and contrast with the sliders or by typing. It counts the files that fit as you go |
 | SQL | Anything else, as the part after WHERE in `SELECT … FROM file_view WHERE …`. **Build...** makes it for you from ticked columns, and counts the matches |
@@ -308,7 +308,9 @@ dotnet test ImageOrganizer.Tests
 
 Pull requests are built and tested by `.github/workflows/pull-request.yml`. Every push to `main` builds a new release: `.github/workflows/release.yml` runs the tests, then `ImageOrganizer.Wpf/BuildRelease.ps1`, which publishes the app, packs it with [Velopack](https://velopack.io) and uploads it as a GitHub release. Major.Minor is set in `Directory.Build.props` and the patch counts up from the last release; a `PreReleaseLabel` there (such as `beta`) makes the releases GitHub pre-releases. `.\ImageOrganizer.Wpf\BuildRelease.ps1 -LocalOnly` builds an installer without uploading. The icon is drawn in code: `dotnet run tools/make-icon.cs -- ImageOrganizer.Wpf/Assets`.
 
-Projects: `ImageOrganizer.Core` (scanning, database, geo index, operations; no UI), `ImageOrganizer.Wpf` (the app; panes are being moved out of the main window into `Panes`), `ImageOrganizer.Tests` (xUnit, on generated files and synthetic GeoNames data). `Scanner.RunAsync` is a plain API, so a future watcher or service can keep a database up to date by calling it.
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains the design, the components and every class, and how to add a pane or a filter.
+
+Projects: `ImageOrganizer.Core` (scanning, database, geo index, operations; no UI), `ImageOrganizer.Wpf` (the app), `ImageOrganizer.Tests` (xUnit, on generated files and synthetic GeoNames data). `Scanner.RunAsync` is a plain API, so a future watcher or service can keep a database up to date by calling it.
 
 ## License & Authorship
 

@@ -112,8 +112,11 @@ public sealed record FileFilter
     /// <summary>Part of the place name.</summary>
     public string? Place { get; init; }
 
-    /// <summary>The camera as <see cref="FileRow.Camera"/> has it, or "(none)" for files without one.</summary>
-    public string? Camera { get; init; }
+    /// <summary>
+    /// Cameras as <see cref="FileRow.Camera"/> has them, or "(none)" for files without one, any of which fits: a
+    /// <see cref="ChoiceList"/> of names, such as "Apple iPhone 6, Canon EOS 5D".
+    /// </summary>
+    public string? Cameras { get; init; }
 
     public bool? HasGps { get; init; }
     public bool ProblemsOnly { get; init; }
@@ -257,9 +260,9 @@ public static class FileQuery
             return name;
         }
 
-        void AddChoices(string column, string? text)
+        void AddChoices(string column, string? text, bool names = false)
         {
-            var choices = ChoiceList.Parse(text);
+            var choices = ChoiceList.Parse(text, names);
             if (choices.Values.Count > 0)
                 parts.Add($"{column} {(choices.Except ? "NOT IN" : "IN")} ({string.Join(", ", choices.Values.Select(v => Param(v is ChoiceList.None ? "" : v)))})");
         }
@@ -288,8 +291,7 @@ public static class FileQuery
             parts.Add($"l.region = {Param(region)}");
         if (Clean(filter.Place) is { } place)
             parts.Add($"l.place LIKE {Param("%" + Escape(place) + "%")} ESCAPE '\\'");
-        if (Clean(filter.Camera) is { } camera)
-            parts.Add(camera == ChoiceList.None ? $"{CameraName} IS NULL" : $"{CameraName} = {Param(camera)}");
+        AddChoices($"COALESCE({CameraName}, '') COLLATE NOCASE", filter.Cameras, names: true);
         if (filter.HasGps is { } gps)
             parts.Add(gps ? "l.file_id IS NOT NULL" : "l.file_id IS NULL");
         if (filter.ProblemsOnly)

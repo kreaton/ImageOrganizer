@@ -15,6 +15,9 @@ public partial class MultiChoiceBox : UserControl
 
     public MultiChoiceBox() => InitializeComponent();
 
+    /// <summary>Whether the values are names that can have spaces, separated by commas (see <see cref="ChoiceList.Names"/>).</summary>
+    public bool Names { get; set; }
+
     public string Text
     {
         get => Box.Text;
@@ -22,7 +25,9 @@ public partial class MultiChoiceBox : UserControl
     }
 
     /// <summary>What is chosen, written the same way however it was typed; null when nothing is, so every file fits.</summary>
-    public string? Choices => ChoiceList.Parse(Text) is { Values.Count: > 0 } choices ? choices.ToString() : null;
+    public string? Choices => Parsed is { Values.Count: > 0 } choices ? choices.ToString() : null;
+
+    private ChoiceList Parsed => ChoiceList.Parse(Text, Names);
 
     /// <summary>The values to offer, in this order. What is chosen stays.</summary>
     public void SetChoices(IEnumerable<string> values)
@@ -39,7 +44,7 @@ public partial class MultiChoiceBox : UserControl
         {
             // In a TextBlock, because a string would lose its first _ as an access key.
             var box = new CheckBox { Content = new TextBlock { Text = value }, Tag = value };
-            box.Click += (_, _) => Text = ChoiceList.Parse(Text).With(value, box.IsChecked == true).ToString();
+            box.Click += (_, _) => Text = Parsed.With(value, box.IsChecked == true).ToString();
             Boxes.Children.Add(box);
         }
         ShowTicks();
@@ -47,14 +52,14 @@ public partial class MultiChoiceBox : UserControl
 
     private void ShowTicks()
     {
-        var choices = ChoiceList.Parse(Text);
+        var choices = Parsed;
         ExceptBox.IsChecked = choices.Except;
         foreach (var box in Boxes.Children.OfType<CheckBox>())
-            box.IsChecked = choices.Values.Contains((string)box.Tag);
+            box.IsChecked = choices.Contains((string)box.Tag);
     }
 
     private void OnExcept(object sender, RoutedEventArgs e) =>
-        Text = (ChoiceList.Parse(Text) with { Except = ExceptBox.IsChecked == true }).ToString();
+        Text = (Parsed with { Except = ExceptBox.IsChecked == true }).ToString();
 
     private void OnTextChanged(object sender, TextChangedEventArgs e)
     {

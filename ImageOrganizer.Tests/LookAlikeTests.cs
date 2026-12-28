@@ -57,7 +57,7 @@ public sealed class LookAlikeTests : IDisposable
         Assert.Equal(0, Duplicates.CountWithoutDHash(_test.Database));
         Assert.Equal(3, Assert.Single(Duplicates.FindLookAlikes(_test.Database, 4)).Files.Count);
         Assert.Equal(["one.jpg", "two.jpg"], Assert.Single(Duplicates.FindLookAlikes(_test.Database, 4, chosen)).Files.Select(f => f.Name));
-        Assert.Empty(Duplicates.FindLookAlikes(_test.Database, 4, chosen with { Camera = "none" }));
+        Assert.Empty(Duplicates.FindLookAlikes(_test.Database, 4, chosen with { Cameras = "none" }));
         Assert.Empty(Duplicates.Find(_test.Database, DuplicateKeys.Size, chosen));
     }
 

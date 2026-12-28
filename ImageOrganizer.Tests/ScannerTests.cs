@@ -124,10 +124,14 @@ public sealed class ScannerTests : IDisposable
         var cameras = FileQuery.Values(_test.Database, "camera");
         Assert.Equal("Apple iPhone 6", cameras[0]);
         Assert.Equal(["Apple iPhone 6", "Apple iPhone 6s", "Canon EOS 5D"], cameras.Order());
-        IEnumerable<string> Names(string? camera) => _test.Rows(new FileFilter { Camera = camera }).Select(r => r.Name).Order();
+        IEnumerable<string> Names(string? cameras) => _test.Rows(new FileFilter { Cameras = cameras }).Select(r => r.Name).Order();
         Assert.Equal(["a.jpg", "b.jpg"], Names("Apple iPhone 6"));
         Assert.Equal(["d.jpg"], Names("Canon EOS 5D"));
         Assert.Equal(["e.jpg", "notes.txt"], Names("(none)"));
+        Assert.Equal(["a.jpg", "b.jpg", "d.jpg"], Names("apple iphone 6, Canon EOS 5D"));
+        Assert.Equal(["d.jpg", "e.jpg", "notes.txt"], Names("Canon EOS 5D, (none)"));
+        Assert.Equal(["c.jpg", "e.jpg", "notes.txt"], Names("not Apple iPhone 6, Canon EOS 5D"));
+        Assert.Equal(["c.jpg", "d.jpg"], Names("not Apple iPhone 6, (none)"));
         Assert.Equal(6, Names(null).Count());
     }
 

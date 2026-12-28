@@ -15,9 +15,6 @@ public partial class FilesPane : UserControl
 {
     private const int MaxListed = 100_000;
 
-    /// <summary>The first choice of the Camera box: files from every camera, and those without one.</summary>
-    private const string AnyCamera = "Any";
-
     /// <summary>Null until <see cref="Attach"/>.</summary>
     private IWorkspace? _workspace;
 
@@ -25,8 +22,6 @@ public partial class FilesPane : UserControl
     {
         InitializeComponent();
         FileGrid.AddColumns(RowsGrid, withQuality: true);
-        FilterCamera.Items.Add(AnyCamera);
-        FilterCamera.SelectedIndex = 0;
         FilterKinds.SetChoices([FileKinds.Image, FileKinds.Video, FileKinds.Audio, FileKinds.Document, FileKinds.Executable,
             FileKinds.Archive, FileKinds.Code, FileKinds.Text, FileKinds.Other]);
     }
@@ -101,17 +96,6 @@ public partial class FilesPane : UserControl
             return;
         try
         {
-            void FillCameras()
-            {
-                var cameras = FileQuery.Values(Workspace.Database, "camera");
-                var chosen = FilterCamera.SelectedItem;
-                FilterCamera.Items.Clear();
-                foreach (var camera in cameras.Prepend(AnyCamera).Append(ChoiceList.None))
-                    FilterCamera.Items.Add(camera);
-                FilterCamera.SelectedItem = chosen;
-                if (FilterCamera.SelectedIndex < 0)
-                    FilterCamera.SelectedIndex = 0; // not in this database
-            }
             void Fill(ComboBox box, string column)
             {
                 var text = box.Text;
@@ -122,7 +106,7 @@ public partial class FilesPane : UserControl
                 box.Text = text;
             }
             FilterExtensions.SetChoices(FileQuery.Values(Workspace.Database, "extension").Select(e => e.Length == 0 ? ChoiceList.None : e));
-            FillCameras();
+            FilterCameras.SetChoices(FileQuery.Values(Workspace.Database, "camera").Append(ChoiceList.None));
             Fill(FilterCountry, "country");
             Fill(FilterRegion, "region");
         }
@@ -151,7 +135,7 @@ public partial class FilesPane : UserControl
             Country = Text(FilterCountry.Text),
             Region = Text(FilterRegion.Text),
             Place = Text(FilterPlace.Text),
-            Camera = FilterCamera.SelectedIndex > 0 ? (string)FilterCamera.SelectedItem : null,
+            Cameras = FilterCameras.Choices,
             HasGps = FilterGps.SelectedIndex switch { 1 => true, 2 => false, _ => null },
             Quality = FilterQuality.Filter,
             Where = Text(FilterWhere.Text),
@@ -217,9 +201,8 @@ public partial class FilesPane : UserControl
     {
         foreach (var box in new[] { FilterName, FilterFolder, FilterMinSize, FilterMaxSize, FilterPlace, FilterWhere })
             box.Clear();
-        FilterExtensions.Text = FilterKinds.Text = FilterCountry.Text = FilterRegion.Text = "";
+        FilterExtensions.Text = FilterKinds.Text = FilterCameras.Text = FilterCountry.Text = FilterRegion.Text = "";
         FilterGps.SelectedIndex = 0;
-        FilterCamera.SelectedIndex = 0;
         FilterRoot.SelectedIndex = 0;
         FilterDates.SetDates();
         FilterQuality.Filter = null;

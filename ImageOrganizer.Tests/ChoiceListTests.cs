@@ -23,6 +23,27 @@ public sealed class ChoiceListTests : IDisposable
         Assert.Equal(written, ChoiceList.Parse(written).ToString());
     }
 
+    [Theory]
+    [InlineData("Apple iPhone 6", "Apple iPhone 6")]
+    [InlineData(" Apple iPhone 6 ;canon eos 5D,, APPLE IPHONE 6", "Apple iPhone 6, canon eos 5D")]
+    [InlineData("Not Apple iPhone 6, (none)", "not Apple iPhone 6, (none)")]
+    [InlineData("\"Samsung Techwin Co., Ltd. S5\", .Cam", "\"Samsung Techwin Co., Ltd. S5\", .Cam")]
+    [InlineData("\"Not a camera\", Nothing Phone", "\"Not a camera\", Nothing Phone")]
+    [InlineData("not", "not ")]
+    public void Names_keep_their_spaces_and_case(string typed, string written)
+    {
+        Assert.Equal(written, ChoiceList.Parse(typed, names: true).ToString());
+        Assert.Equal(written, ChoiceList.Parse(written, names: true).ToString());
+    }
+
+    [Fact]
+    public void Ticking_a_name_finds_it_in_any_case()
+    {
+        var cameras = ChoiceList.Parse("apple iphone 6", names: true).With("Apple iPhone 6", true).With("Canon EOS 5D", true);
+        Assert.Equal("apple iphone 6, Canon EOS 5D", cameras.ToString());
+        Assert.Equal("Canon EOS 5D", cameras.With("Apple iPhone 6", false).ToString());
+    }
+
     [Fact]
     public void Ticking_and_unticking_changes_only_that_value()
     {
