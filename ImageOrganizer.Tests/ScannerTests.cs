@@ -121,9 +121,7 @@ public sealed class ScannerTests : IDisposable
         _test.Write("notes.txt", "hello");
         await _test.Scan();
 
-        var cameras = FileQuery.Values(_test.Database, "camera");
-        Assert.Equal("Apple iPhone 6", cameras[0]);
-        Assert.Equal(["Apple iPhone 6", "Apple iPhone 6s", "Canon EOS 5D"], cameras.Order());
+        Assert.Equal(["Apple iPhone 6", "Apple iPhone 6s", "Canon EOS 5D", "(none)"], new CameraChoices(FileQuery.Cameras(_test.Database)).Offered(CameraPart.Camera, new()));
         IEnumerable<string> Names(string? cameras) => _test.Rows(new FileFilter { Cameras = cameras }).Select(r => r.Name).Order();
         Assert.Equal(["a.jpg", "b.jpg"], Names("Apple iPhone 6"));
         Assert.Equal(["d.jpg"], Names("Canon EOS 5D"));
@@ -133,6 +131,35 @@ public sealed class ScannerTests : IDisposable
         Assert.Equal(["c.jpg", "e.jpg", "notes.txt"], Names("not Apple iPhone 6, Canon EOS 5D"));
         Assert.Equal(["c.jpg", "d.jpg"], Names("not Apple iPhone 6, (none)"));
         Assert.Equal(6, Names(null).Count());
+    }
+
+    [Fact]
+    public async Task Make_and_model_are_listed_alphabetically_and_filter_apart()
+    {
+        // The most common comes last in the alphabet, so an order by count would show.
+        _test.Write("a.jpg", new TestJpeg { Make = "samsung", Model = "SM-G960F", Content = 1 }.ToBytes());
+        _test.Write("b.jpg", new TestJpeg { Make = "samsung", Model = "SM-G960F", Content = 2 }.ToBytes());
+        _test.Write("c.jpg", new TestJpeg { Make = "Canon", Model = "Canon EOS 5D", Content = 3 }.ToBytes());
+        _test.Write("d.jpg", new TestJpeg { Make = "Apple", Model = "iPhone 6", Content = 4 }.ToBytes());
+        _test.Write("e.jpg", new TestJpeg { Content = 5 }.ToBytes());
+        await _test.Scan();
+
+        var choices = new CameraChoices(FileQuery.Cameras(_test.Database));
+        Assert.Equal(["Apple", "Canon", "samsung", "(none)"], choices.Offered(CameraPart.Make, new()));
+        Assert.Equal(["Canon EOS 5D", "iPhone 6", "SM-G960F", "(none)"], choices.Offered(CameraPart.Model, new()));
+        Assert.Equal(["iPhone 6"], choices.Offered(CameraPart.Model, new(Make: "Apple")));
+        IEnumerable<string> Names(FileFilter filter) => _test.Rows(filter).Select(r => r.Name).Order();
+        Assert.Equal(["a.jpg", "b.jpg", "d.jpg"], Names(new FileFilter { Makes = "apple, Samsung" }));
+        Assert.Equal(["c.jpg", "e.jpg"], Names(new FileFilter { Makes = "not Apple, samsung" }));
+        Assert.Equal(["d.jpg", "e.jpg"], Names(new FileFilter { Models = "iPhone 6, (none)" }));
+        Assert.Empty(Names(new FileFilter { Makes = "Apple", Models = "Canon EOS 5D" }));
+
+        var canon = Assert.Single(_test.Rows(new FileFilter { Makes = "Canon" }));
+        Assert.Equal(("Canon", "Canon EOS 5D", "Canon EOS 5D"), (canon.Make, canon.Model, canon.Camera));
+        var none = Assert.Single(_test.Rows(new FileFilter { Makes = "(none)" }));
+        Assert.Equal((null, null), (none.Make, none.Model));
+        using var statistics = new Statistics(_test.Database);
+        Assert.Contains(statistics.Cameras(null), c => c is { Camera: "Apple iPhone 6", Make: "Apple", Model: "iPhone 6", Photos: 1 });
     }
 
     [Fact]

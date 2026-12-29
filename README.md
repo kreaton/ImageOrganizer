@@ -80,6 +80,7 @@ Fill in any of the boxes at the top and choose **Search**, or press Enter in a b
 | Extensions, Kinds | Files with any of the values: tick them in the list, or type them, such as `jpg jpeg heic`. **All except those ticked**, or `not jpg jpeg heic`, finds everything else |
 | Date | The [best date](#dates): when a photo or video was taken. Click a year, then a month or day to narrow it, or type a period: `2001`, `2001-03`, `2001-2005`, or `2001-` for that year and later |
 | Camera | Files from any of the cameras: tick them in the list, or type them with commas between, such as `Apple iPhone 6, Canon EOS 5D`. *(none)* is files without a camera, and **All except those ticked** works here too |
+| Make, Model | The same for the camera's maker or model alone, such as `Apple, Canon`. Camera, Make and Model follow each other: with the make `Apple`, the other two offer only Apple's cameras and models, and lose any others that were chosen. To see them all again, empty the boxes |
 | Size, Country, Region, Place, GPS | What they say |
 | Quality | Photos by their [quality check](#scan). Pick a preset such as **Good**, **Very blurry** or **Damaged**, tick the problems to find (any of them fits), and set limits for sharpness, brightness and contrast with the sliders or by typing. It counts the files that fit as you go |
 | SQL | Anything else, as the part after WHERE in `SELECT … FROM file_view WHERE …`. **Build...** makes it for you from ticked columns, and counts the matches |
@@ -161,6 +162,7 @@ Copies (or moves) a whole library into an **Output folder**, in **Folders** made
 | `{yyyy}\{yyyymmdd}` | `2021\20210314` |
 | `{kind}\{yyyy}\{mm}\{location}` | `image\2021\03\Aarhus, Midtjylland, Denmark` |
 | `{camera}\{contents}\{yyyy}\{mm}` | `Apple iPhone 12\heif\2021\03` |
+| `{make}\{model}\{yyyy}` | `Apple\iPhone 12\2021` |
 | `{country}\{region}\{place}\{yyyy}` | `Denmark\Midtjylland\Aarhus\2021` |
 
 **File names** gives the files new names in the same way. The extension is kept, and `{name}` alone keeps the names as they are:
@@ -250,7 +252,8 @@ Copy, move, rename and Export use the same tokens:
 | `{yyyy}` `{yy}` `{mm}` `{dd}` `{yyyymmdd}` | Parts of the date |
 | `{date}` `{date:format}` | The date as `yyyyMMdd_HHmmss`, or in any .NET format such as `{date:yyyy-MM-dd HH.mm.ss}` |
 | `{place}` `{region}` `{country}` `{location}` | Where it was taken; `{location}` is all three |
-| `{camera}` `{kind}` `{contents}` | Camera make and model, kind (image, video...), what the first bytes say the file is (jpeg, heif, png...) |
+| `{camera}` `{make}` `{model}` | Camera make and model together, or each alone as the file has it. Some makers repeat their name in the model: `{camera}` has it once, `{make} {model}` gives `Canon Canon EOS 5D` |
+| `{kind}` `{contents}` | Kind (image, video...), what the first bytes say the file is (jpeg, heif, png...) |
 | `{name}` `{ext}` `{folder}` `{width}` `{height}` | Name without extension, extension, parent folder's name, pixels |
 | `{n}` `{n:000}` | A counter |
 

@@ -21,7 +21,7 @@ public sealed record MonthStat(string Month, long Files, long Bytes, long Photos
 public sealed record PlaceStat(string Country, string Region, string Place, long Files, string? First, string? Last);
 public sealed record CountStat(string Name, long Files, long Bytes, double Percent);
 public sealed record ContentStat(string Extension, string ContentType, long Files, bool Fits);
-public sealed record CameraStat(string Camera, long Photos, string? First, string? Last);
+public sealed record CameraStat(string Camera, string? Make, string? Model, long Photos, string? First, string? Last);
 public sealed record ErrorStat(string Path, string Error);
 
 /// <summary>Read-only statistics over a database. A null root means all roots.</summary>
@@ -171,12 +171,12 @@ public sealed class Statistics(string databasePath) : IDisposable
         -- "Canon" + "Canon PowerShot A460" shows as "Canon PowerShot A460".
         SELECT CASE WHEN i.model LIKE TRIM(i.make) || '%' THEN TRIM(i.model)
                     ELSE TRIM(COALESCE(i.make, '') || ' ' || COALESCE(i.model, '')) END AS camera, COUNT(*),
-               MIN(f.best_date), MAX(f.best_date)
+               MIN(f.best_date), MAX(f.best_date), NULLIF(MAX(TRIM(i.make)), ''), NULLIF(MAX(TRIM(i.model)), '')
         FROM (SELECT file_id, make, model FROM image_meta UNION ALL SELECT file_id, make, model FROM media_meta) i
         JOIN files f ON f.id = i.file_id
         WHERE (i.make IS NOT NULL OR i.model IS NOT NULL) {AndRoot(root)}
         GROUP BY camera ORDER BY COUNT(*) DESC
-        """, root, r => new CameraStat(r.GetString(0), r.GetInt64(1), Str(r, 2), Str(r, 3)));
+        """, root, r => new CameraStat(r.GetString(0), Str(r, 4), Str(r, 5), r.GetInt64(1), Str(r, 2), Str(r, 3)));
 
     public IReadOnlyList<ErrorStat> Errors(long? root, int count = 2000) => Query($"""
         SELECT path, error FROM files f WHERE error IS NOT NULL {AndRoot(root)}

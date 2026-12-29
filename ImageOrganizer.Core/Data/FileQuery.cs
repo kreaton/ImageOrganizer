@@ -22,7 +22,16 @@ public sealed class FileRow
     public string? ContentType { get; init; }
     public string? Problem { get; init; }
     public string? Sha256 { get; init; }
+
+    /// <summary>Make and model together, the make once, such as "Canon EOS 5D" for Canon and Canon EOS 5D.</summary>
     public string? Camera { get; init; }
+
+    /// <summary>The camera's maker, as the file has it.</summary>
+    public string? Make { get; init; }
+
+    /// <summary>The camera's model, as the file has it: some makers put their name in it too.</summary>
+    public string? Model { get; init; }
+
     public int? Width { get; init; }
     public int? Height { get; init; }
     public double? Duration { get; init; }
@@ -118,6 +127,12 @@ public sealed record FileFilter
     /// </summary>
     public string? Cameras { get; init; }
 
+    /// <summary>Camera makers, chosen as <see cref="Cameras"/> are.</summary>
+    public string? Makes { get; init; }
+
+    /// <summary>Camera models without the maker, chosen as <see cref="Cameras"/> are.</summary>
+    public string? Models { get; init; }
+
     public bool? HasGps { get; init; }
     public bool ProblemsOnly { get; init; }
 
@@ -151,13 +166,17 @@ public static class FileQuery
                     ELSE TRIM(COALESCE(i.make, m.make, '') || ' ' || COALESCE(i.model, m.model, '')) END, '')
         """;
 
+    private const string MakeName = "NULLIF(TRIM(COALESCE(i.make, m.make)), '')";
+    private const string ModelName = "NULLIF(TRIM(COALESCE(i.model, m.model)), '')";
+
     internal const string Select = $"""
         SELECT f.id, f.root_id, f.path, f.directory, f.name, f.extension, f.kind, f.size, f.created_utc, f.modified_utc,
                f.best_date, f.best_date_source, f.content_type, f.problem, f.sha256,
                {CameraName} AS camera,
                COALESCE(i.width, m.width), COALESCE(i.height, m.height), m.duration,
                l.latitude, l.longitude, l.place, l.region, l.country, f.attributes,
-               q.sharpness, q.brightness, q.contrast, q.problems, q.error
+               q.sharpness, q.brightness, q.contrast, q.problems, q.error,
+               {MakeName} AS make, {ModelName} AS model
         """ + "\n" + FromWithQuality;
 
     /// <summary>The files matching the filter, at most <paramref name="limit"/>, and how many match in all.</summary>
@@ -239,6 +258,8 @@ public static class FileQuery
                 Contrast = r.IsDBNull(27) ? null : r.GetDouble(27),
                 QualityProblems = Str(r, 28),
                 QualityError = Str(r, 29),
+                Make = Str(r, 30),
+                Model = Str(r, 31),
             });
         return list;
     }
@@ -292,6 +313,8 @@ public static class FileQuery
         if (Clean(filter.Place) is { } place)
             parts.Add($"l.place LIKE {Param("%" + Escape(place) + "%")} ESCAPE '\\'");
         AddChoices($"COALESCE({CameraName}, '') COLLATE NOCASE", filter.Cameras, names: true);
+        AddChoices($"COALESCE({MakeName}, '') COLLATE NOCASE", filter.Makes, names: true);
+        AddChoices($"COALESCE({ModelName}, '') COLLATE NOCASE", filter.Models, names: true);
         if (filter.HasGps is { } gps)
             parts.Add(gps ? "l.file_id IS NOT NULL" : "l.file_id IS NULL");
         if (filter.ProblemsOnly)
@@ -318,7 +341,23 @@ public static class FileQuery
         return sb.ToString();
     }
 
-    /// <summary>The values a filter box can offer: distinct values of a column, most common first.</summary>
+    /// <summary>Every camera in the database once, with its make and model; files without one give a row of nulls.</summary>
+    public static List<CameraInfo> Cameras(string databasePath)
+    {
+        using var connection = Schema.OpenReadOnly(databasePath);
+        using var command = connection.CreateCommand();
+        command.CommandText = $"""
+            SELECT DISTINCT {CameraName}, {MakeName}, {ModelName}
+            FROM files f LEFT JOIN image_meta i ON i.file_id = f.id LEFT JOIN media_meta m ON m.file_id = f.id
+            """;
+        var list = new List<CameraInfo>();
+        using var r = command.ExecuteReader();
+        while (r.Read())
+            list.Add(new CameraInfo(Str(r, 0), Str(r, 1), Str(r, 2)));
+        return list;
+    }
+
+    /// <summary>The values a filter box can offer: distinct values of a column in alphabetical order; the 500 most common when there are more.</summary>
     public static List<string> Values(string databasePath, string column, long? rootId = null)
     {
         var (table, expression) = column switch
@@ -327,7 +366,6 @@ public static class FileQuery
             "kind" => ("files f", "f.kind"),
             "country" => ("locations l JOIN files f ON f.id = l.file_id", "l.country"),
             "region" => ("locations l JOIN files f ON f.id = l.file_id", "l.region"),
-            "camera" => ("files f LEFT JOIN image_meta i ON i.file_id = f.id LEFT JOIN media_meta m ON m.file_id = f.id", CameraName),
             _ => throw new ArgumentException($"Unknown column {column}", nameof(column)),
         };
         using var connection = Schema.OpenReadOnly(databasePath);
@@ -343,6 +381,7 @@ public static class FileQuery
         using var r = command.ExecuteReader();
         while (r.Read())
             list.Add(r.GetString(0));
+        list.Sort(StringComparer.CurrentCultureIgnoreCase);
         return list;
     }
 }

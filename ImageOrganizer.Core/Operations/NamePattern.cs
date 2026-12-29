@@ -17,7 +17,8 @@ public enum PatternDate
 /// <summary>
 /// Builds names from a pattern with tokens in braces, filled from the database:
 /// <c>{name}</c> (without extension), <c>{ext}</c>, <c>{date}</c> or <c>{date:yyyy-MM-dd HH.mm.ss}</c> (the best date),
-/// <c>{n}</c> or <c>{n:000}</c> (a counter), <c>{place}</c>, <c>{region}</c>, <c>{country}</c>, <c>{camera}</c>,
+/// <c>{n}</c> or <c>{n:000}</c> (a counter), <c>{place}</c>, <c>{region}</c>, <c>{country}</c>,
+/// <c>{camera}</c> (make and model, the make once), <c>{make}</c>, <c>{model}</c>,
 /// <c>{folder}</c> (the parent folder's name), <c>{kind}</c>, <c>{contents}</c> (what the first bytes say the file is),
 /// <c>{location}</c> (place, region, country), <c>{width}</c> and <c>{height}</c>, and the date parts <c>{yyyy}</c>,
 /// <c>{yy}</c>, <c>{mm}</c>, <c>{dd}</c> and <c>{yyyymmdd}</c>. The date is the best date, or the file's own modified
@@ -30,7 +31,7 @@ public static partial class NamePattern
 {
     public const string Help =
         "{name} {ext} {date} {date:yyyy-MM-dd} {yyyy} {mm} {dd} {yyyymmdd} {n} {n:000} {place} {region} {country} {location} " +
-        "{camera} {folder} {kind} {contents} {width} {height}";
+        "{camera} {make} {model} {folder} {kind} {contents} {width} {height}";
 
     /// <summary>Fills the pattern for one file. <paramref name="counter"/> is the file's number in the run, from 1.</summary>
     public static string Expand(string pattern, FileRow file, int counter, bool allowFolders = false, PatternDate dates = PatternDate.Best)
@@ -79,6 +80,8 @@ public static partial class NamePattern
                 "region" => Or(file.Region, "noregion"),
                 "country" => Or(file.Country, "nocountry"),
                 "camera" => Or(file.Camera, "nocamera"),
+                "make" => Or(file.Make, "nomake"),
+                "model" => Or(file.Model, "nomodel"),
                 "folder" => System.IO.Path.GetFileName(file.Directory),
                 "kind" => file.Kind,
                 "contents" => Or(file.ContentType, "unknown"),

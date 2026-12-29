@@ -132,6 +132,8 @@
                 <DataGrid x:Name="CamerasGrid" Margin="0,8,0,0">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Camera" Binding="{Binding Camera}" Width="*" />
+                        <DataGridTextColumn Header="Make" Binding="{Binding Make}" Width="160" />
+                        <DataGridTextColumn Header="Model" Binding="{Binding Model}" Width="200" />
                         <DataGridTextColumn Header="Photos and videos" Binding="{Binding Photos, StringFormat=N0}" SortMemberPath="Photos" ElementStyle="{StaticResource RightCell}" />
                         <DataGridTextColumn Header="First" Binding="{Binding First}" Width="170" />
                         <DataGridTextColumn Header="Last" Binding="{Binding Last}" Width="170" />

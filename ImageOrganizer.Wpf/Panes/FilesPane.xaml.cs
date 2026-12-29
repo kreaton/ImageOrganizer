@@ -22,8 +22,8 @@ public partial class FilesPane : UserControl
     {
         InitializeComponent();
         FileGrid.AddColumns(RowsGrid, withQuality: true);
-        FilterKinds.SetChoices([FileKinds.Image, FileKinds.Video, FileKinds.Audio, FileKinds.Document, FileKinds.Executable,
-            FileKinds.Archive, FileKinds.Code, FileKinds.Text, FileKinds.Other]);
+        FilterKinds.SetChoices(new[] { FileKinds.Image, FileKinds.Video, FileKinds.Audio, FileKinds.Document, FileKinds.Executable,
+            FileKinds.Archive, FileKinds.Code, FileKinds.Text, FileKinds.Other }.Order(StringComparer.CurrentCultureIgnoreCase));
     }
 
     /// <summary>The window. Only code that runs after <see cref="Attach"/> may use it.</summary>
@@ -72,7 +72,7 @@ public partial class FilesPane : UserControl
         var selected = (FilterRoot.SelectedItem as RootInfo)?.Id;
         FilterRoot.Items.Clear();
         FilterRoot.Items.Add(new RootInfo(0, "All folders", null, 0, 0));
-        foreach (var root in roots)
+        foreach (var root in roots.OrderBy(r => r.Path, StringComparer.CurrentCultureIgnoreCase))
             FilterRoot.Items.Add(root);
         FilterRoot.SelectedItem = FilterRoot.Items.Cast<RootInfo>().FirstOrDefault(r => r.Id == selected) ?? FilterRoot.Items[0];
     }
@@ -105,14 +105,41 @@ public partial class FilesPane : UserControl
                     box.Items.Add(value);
                 box.Text = text;
             }
-            FilterExtensions.SetChoices(FileQuery.Values(Workspace.Database, "extension").Select(e => e.Length == 0 ? ChoiceList.None : e));
-            FilterCameras.SetChoices(FileQuery.Values(Workspace.Database, "camera").Append(ChoiceList.None));
+            void Offer(MultiChoiceBox box, string column) =>
+                box.SetChoices(FileQuery.Values(Workspace.Database, column).Where(v => v.Length > 0).Append(ChoiceList.None));
+            Offer(FilterExtensions, "extension");
+            _cameras = new CameraChoices(FileQuery.Cameras(Workspace.Database));
+            OfferCameras();
             Fill(FilterCountry, "country");
             Fill(FilterRegion, "region");
         }
         catch (Exception ex) when (ex is Microsoft.Data.Sqlite.SqliteException or InvalidOperationException)
         {
         }
+    }
+
+    private CameraChoices _cameras = new([]);
+
+    private CameraSelection ChosenCameras => new(FilterCameras.Text, FilterMakes.Text, FilterModels.Text);
+
+    /// <summary>Offers in Camera, Make and Model only what goes with the other two.</summary>
+    private void OfferCameras()
+    {
+        var chosen = ChosenCameras;
+        FilterCameras.SetChoices(_cameras.Offered(CameraPart.Camera, chosen));
+        FilterMakes.SetChoices(_cameras.Offered(CameraPart.Make, chosen));
+        FilterModels.SetChoices(_cameras.Offered(CameraPart.Model, chosen));
+    }
+
+    /// <summary>A choice in one of Camera, Make and Model: the other two follow.</summary>
+    private void OnCameraChosen(object? sender, EventArgs e)
+    {
+        var changed = sender == FilterMakes ? CameraPart.Make : sender == FilterModels ? CameraPart.Model : CameraPart.Camera;
+        var chosen = _cameras.Follow(changed, ChosenCameras);
+        FilterCameras.Text = chosen.Camera ?? "";
+        FilterMakes.Text = chosen.Make ?? "";
+        FilterModels.Text = chosen.Model ?? "";
+        OfferCameras();
     }
 
     /// <summary>The criteria as they are now, searched for or not.</summary>
@@ -136,6 +163,8 @@ public partial class FilesPane : UserControl
             Region = Text(FilterRegion.Text),
             Place = Text(FilterPlace.Text),
             Cameras = FilterCameras.Choices,
+            Makes = FilterMakes.Choices,
+            Models = FilterModels.Choices,
             HasGps = FilterGps.SelectedIndex switch { 1 => true, 2 => false, _ => null },
             Quality = FilterQuality.Filter,
             Where = Text(FilterWhere.Text),
@@ -201,11 +230,12 @@ public partial class FilesPane : UserControl
     {
         foreach (var box in new[] { FilterName, FilterFolder, FilterMinSize, FilterMaxSize, FilterPlace, FilterWhere })
             box.Clear();
-        FilterExtensions.Text = FilterKinds.Text = FilterCameras.Text = FilterCountry.Text = FilterRegion.Text = "";
+        FilterExtensions.Text = FilterKinds.Text = FilterCameras.Text = FilterMakes.Text = FilterModels.Text = FilterCountry.Text = FilterRegion.Text = "";
         FilterGps.SelectedIndex = 0;
         FilterRoot.SelectedIndex = 0;
         FilterDates.SetDates();
         FilterQuality.Filter = null;
+        OfferCameras();
     }
 
     private async Task Search()

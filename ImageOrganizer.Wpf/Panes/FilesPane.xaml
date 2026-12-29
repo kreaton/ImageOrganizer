@@ -20,6 +20,7 @@
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
             <Grid.Resources>
                 <Style TargetType="TextBlock">
@@ -35,55 +36,72 @@
                 </Style>
             </Grid.Resources>
 
+            <!-- File -->
             <TextBlock Text="Name" />
             <TextBox x:Name="FilterName" Grid.Column="1" KeyDown="OnFilterKeyDown" ToolTip="Part of the name, or a pattern such as IMG_*.jpg" />
             <TextBlock Grid.Column="2" Text="Folder" />
             <TextBox x:Name="FilterFolder" Grid.Column="3" KeyDown="OnFilterKeyDown" ToolTip="Part of the folder path" />
-            <TextBlock Grid.Column="4" Text="Extensions" />
-            <ui:MultiChoiceBox x:Name="FilterExtensions" Grid.Column="5" Margin="0,0,16,6" KeyDown="OnFilterKeyDown" AutomationProperties.Name="Extensions"
-                               ToolTip="Any of these, such as jpg jpeg heic; or everything else, such as not jpg jpeg heic" />
-            <TextBlock Grid.Column="6" Text="Kinds" />
-            <ui:MultiChoiceBox x:Name="FilterKinds" Grid.Column="7" Margin="0,0,16,6" KeyDown="OnFilterKeyDown" AutomationProperties.Name="Kinds"
+            <TextBlock Grid.Column="4" Text="Folder in" />
+            <ComboBox x:Name="FilterRoot" Grid.Column="5" />
+            <TextBlock Grid.Column="6" Text="Size (MB)" />
+            <Grid Grid.Column="7" Margin="0,0,16,6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="FilterMinSize" Margin="0" KeyDown="OnFilterKeyDown" ToolTip="At least, in MB" />
+                <TextBlock Grid.Column="1" Text="–" Margin="8,0" />
+                <TextBox x:Name="FilterMaxSize" Grid.Column="2" Margin="0" KeyDown="OnFilterKeyDown" ToolTip="At most, in MB" />
+            </Grid>
+
+            <!-- What and when. The date gets room for a period with two exact days, also in a narrow window -->
+            <TextBlock Grid.Row="1" Text="Kinds" />
+            <ui:MultiChoiceBox x:Name="FilterKinds" Grid.Row="1" Grid.Column="1" Margin="0,0,16,6" KeyDown="OnFilterKeyDown" AutomationProperties.Name="Kinds"
                                ToolTip="Any of these, such as image video; or everything else, such as not image" />
-
-            <TextBlock Grid.Row="1" Text="Date" />
-            <dates:DateSpanBox x:Name="FilterDates" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Margin="0,0,16,6" KeyDown="OnFilterKeyDown" AutomationProperties.Name="Date"
+            <TextBlock Grid.Row="1" Grid.Column="2" Text="Extensions" />
+            <ui:MultiChoiceBox x:Name="FilterExtensions" Grid.Row="1" Grid.Column="3" Margin="0,0,16,6" KeyDown="OnFilterKeyDown" AutomationProperties.Name="Extensions"
+                               ToolTip="Any of these, such as jpg jpeg heic; or everything else, such as not jpg jpeg heic" />
+            <TextBlock Grid.Row="1" Grid.Column="4" Text="Date" />
+            <dates:DateSpanBox x:Name="FilterDates" Grid.Row="1" Grid.Column="5" Grid.ColumnSpan="3" Width="320" HorizontalAlignment="Left" Margin="0,0,16,6" KeyDown="OnFilterKeyDown" AutomationProperties.Name="Date"
                                ToolTip="The best date: when a photo or video was taken, otherwise the earliest file date. Pick a period, or type one, such as 2001, 2001-03, 2001-2005 or 2001-" />
-            <TextBlock Grid.Row="1" Grid.Column="4" Text="Size (MB)" />
-            <StackPanel Grid.Row="1" Grid.Column="5" Orientation="Horizontal" Margin="0,0,16,6">
-                <TextBox x:Name="FilterMinSize" Width="70" Margin="0" KeyDown="OnFilterKeyDown" ToolTip="At least, in MB" />
-                <TextBlock Text=" – " Margin="4,0" />
-                <TextBox x:Name="FilterMaxSize" Width="70" Margin="0" KeyDown="OnFilterKeyDown" ToolTip="At most, in MB" />
-            </StackPanel>
-            <TextBlock Grid.Row="1" Grid.Column="6" Text="Camera" />
-            <ui:MultiChoiceBox x:Name="FilterCameras" Names="True" Grid.Row="1" Grid.Column="7" Margin="0,0,16,6" KeyDown="OnFilterKeyDown" AutomationProperties.Name="Camera"
-                               ToolTip="Any of these, such as Apple iPhone 6, Canon EOS 5D; or everything else, such as not Apple iPhone 6. (none) is files without a camera" />
 
-            <TextBlock Grid.Row="2" Text="Country" />
-            <ComboBox x:Name="FilterCountry" Grid.Row="2" Grid.Column="1" IsEditable="True" KeyDown="OnFilterKeyDown" />
-            <TextBlock Grid.Row="2" Grid.Column="2" Text="Region" />
-            <ComboBox x:Name="FilterRegion" Grid.Row="2" Grid.Column="3" IsEditable="True" KeyDown="OnFilterKeyDown" />
-            <TextBlock Grid.Row="2" Grid.Column="4" Text="Place" />
-            <TextBox x:Name="FilterPlace" Grid.Row="2" Grid.Column="5" KeyDown="OnFilterKeyDown" ToolTip="Part of the place name" />
-            <TextBlock Grid.Row="2" Grid.Column="6" Text="GPS" />
-            <ComboBox x:Name="FilterGps" Grid.Row="2" Grid.Column="7">
+            <!-- Camera and picture -->
+            <TextBlock Grid.Row="2" Text="Camera" />
+            <ui:MultiChoiceBox x:Name="FilterCameras" Grid.Row="2" Grid.Column="1" Names="True" Chosen="OnCameraChosen" Margin="0,0,16,6" KeyDown="OnFilterKeyDown" AutomationProperties.Name="Camera"
+                               ToolTip="Any of these, such as Apple iPhone 6, Canon EOS 5D; or everything else, such as not Apple iPhone 6. (none) is files without a camera" />
+            <TextBlock Grid.Row="2" Grid.Column="2" Text="Make" />
+            <ui:MultiChoiceBox x:Name="FilterMakes" Grid.Row="2" Grid.Column="3" Names="True" Chosen="OnCameraChosen" Margin="0,0,16,6" KeyDown="OnFilterKeyDown" AutomationProperties.Name="Make"
+                               ToolTip="Any of these camera makers, such as Apple, Canon; or everything else, such as not Apple. (none) is files without one" />
+            <TextBlock Grid.Row="2" Grid.Column="4" Text="Model" />
+            <ui:MultiChoiceBox x:Name="FilterModels" Grid.Row="2" Grid.Column="5" Names="True" Chosen="OnCameraChosen" Margin="0,0,16,6" KeyDown="OnFilterKeyDown" AutomationProperties.Name="Model"
+                               ToolTip="Any of these camera models, such as iPhone 6, iPhone 12; or everything else, such as not iPhone 6. (none) is files without one" />
+            <TextBlock Grid.Row="2" Grid.Column="6" Text="Quality" />
+            <ui:QualityBox x:Name="FilterQuality" Grid.Row="2" Grid.Column="7" Margin="0,0,16,6" AutomationProperties.Name="Quality"
+                           CountWanted="OnQualityCountWanted" SearchWanted="OnQualitySearchWanted" />
+
+            <!-- Where taken -->
+            <TextBlock Grid.Row="3" Text="Country" />
+            <ComboBox x:Name="FilterCountry" Grid.Row="3" Grid.Column="1" IsEditable="True" KeyDown="OnFilterKeyDown" />
+            <TextBlock Grid.Row="3" Grid.Column="2" Text="Region" />
+            <ComboBox x:Name="FilterRegion" Grid.Row="3" Grid.Column="3" IsEditable="True" KeyDown="OnFilterKeyDown" />
+            <TextBlock Grid.Row="3" Grid.Column="4" Text="Place" />
+            <TextBox x:Name="FilterPlace" Grid.Row="3" Grid.Column="5" KeyDown="OnFilterKeyDown" ToolTip="Part of the place name" />
+            <TextBlock Grid.Row="3" Grid.Column="6" Text="GPS" />
+            <ComboBox x:Name="FilterGps" Grid.Row="3" Grid.Column="7">
                 <ComboBoxItem Content="Any" IsSelected="True" />
                 <ComboBoxItem Content="With GPS" />
                 <ComboBoxItem Content="Without GPS" />
             </ComboBox>
 
-            <TextBlock Grid.Row="3" Text="Folder in" />
-            <ComboBox x:Name="FilterRoot" Grid.Row="3" Grid.Column="1" />
-            <TextBlock Grid.Row="3" Grid.Column="2" Text="SQL" />
-            <DockPanel Grid.Row="3" Grid.Column="3" Grid.ColumnSpan="3" Margin="0,0,16,6">
+            <!-- Anything else -->
+            <TextBlock Grid.Row="4" Text="SQL" />
+            <DockPanel Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="7" Margin="0,0,16,6">
                 <Button DockPanel.Dock="Right" Content="Build..." Margin="8,0,0,0" Click="OnBuildCondition"
                         ToolTip="Pick columns and comparisons to build the condition, and see which columns there are" />
                 <TextBox x:Name="FilterWhere" Margin="0" KeyDown="OnFilterKeyDown" FontFamily="Cascadia Mono, Consolas"
                          ToolTip="Only the condition, the part after WHERE in SELECT … FROM file_view WHERE …, such as: width &gt;= 4000 AND make = 'Apple'. Build... lists the columns" />
             </DockPanel>
-            <TextBlock Grid.Row="3" Grid.Column="6" Text="Quality" />
-            <ui:QualityBox x:Name="FilterQuality" Grid.Row="3" Grid.Column="7" Margin="0,0,16,6" AutomationProperties.Name="Quality"
-                           CountWanted="OnQualityCountWanted" SearchWanted="OnQualitySearchWanted" />
         </Grid>
 
         <DockPanel DockPanel.Dock="Top" Margin="0,4,0,8">

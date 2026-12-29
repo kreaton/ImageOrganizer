@@ -34,7 +34,8 @@ internal static class FileGrid
         Text("File date", nameof(FileRow.DateDiffers), 80);
         Text("Kind", nameof(FileRow.Kind), 70);
         Text("Contents", nameof(FileRow.ContentType), 75);
-        Text("Camera", nameof(FileRow.Camera), 140);
+        Text("Make", nameof(FileRow.Make), 90);
+        Text("Model", nameof(FileRow.Model), 140);
         Text("Pixels", nameof(FileRow.Dimensions), 95, sort: nameof(FileRow.Width));
         Text("Location", nameof(FileRow.Location), 220);
         Text("Problem", nameof(FileRow.Problem), 140);

@@ -15,6 +15,8 @@ public class NamePatternTests
         Place = place,
         Country = place is null ? null : "Denmark",
         Camera = "Apple iPhone 6",
+        Make = "Apple",
+        Model = "iPhone 6",
         ContentType = "jpeg",
         ModifiedUtc = "2019-12-31T23:30:00.000Z",
     };
@@ -24,6 +26,7 @@ public class NamePatternTests
     [InlineData("{date}", "20210304_050607")]
     [InlineData("{folder} {n:000}", "Holiday 007")]
     [InlineData("{name}_{camera}", "IMG_0001_Apple iPhone 6")]
+    [InlineData("{make}-{model}", "Apple-iPhone 6")]
     [InlineData("{place}, {country}", "noplace, nocountry")]
     [InlineData("{unknown} {name}", "{unknown} IMG_0001")]
     [InlineData("a/b:c", "a_b_c")]
@@ -40,6 +43,14 @@ public class NamePatternTests
     {
         Assert.Equal(without, NamePattern.Expand(pattern, File(), 1));
         Assert.Equal(with, NamePattern.Expand(pattern, File(place: "Aarhus"), 1));
+    }
+
+    [Fact]
+    public void A_file_without_a_camera_gets_words_for_make_and_model()
+    {
+        var file = new FileRow { Path = @"C:\a.jpg", Directory = @"C:\", Name = "a.jpg", Extension = "jpg", Kind = "image" };
+        Assert.Equal(@"nomake\nomodel", NamePattern.Expand(@"{make}\{model}", file, 1, allowFolders: true));
+        Assert.Equal("a", NamePattern.Expand("[{make} ][{model} ]{name}", file, 1));
     }
 
     [Fact]

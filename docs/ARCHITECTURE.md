@@ -40,7 +40,7 @@ This document is for developers. It describes the design, the components and eve
 
 **One filter for all.** `FileFilter` holds the criteria of the Files pane, and `FileQuery.BuildWhere` is the only place that turns them into SQL. Duplicates, Compare, Fix and Export take the same filter, so a new criterion works there too. It is a record, so two filters can be compared to see whether a list is out of date.
 
-**Lists of values are text.** Extensions, kinds and cameras are chosen as a `ChoiceList`: text such as `not jpg heic` that can be typed or ticked. The text is what counts, and the ticks are read from it. Words are separated by spaces; names, such as cameras, by commas.
+**Lists of values are text.** Extensions, kinds, cameras, makes and models are chosen as a `ChoiceList`: text such as `not jpg heic` that can be typed or ticked. The text is what counts, and the ticks are read from it. Words are separated by spaces; names, such as cameras, by commas.
 
 **Files and rows change together.** `FileOps` keeps the database in step: a moved or renamed file keeps its row, a deleted file loses it, and a copy into a scanned folder gets one. Deleting always goes to the Recycle Bin.
 
@@ -83,6 +83,7 @@ This document is for developers. It describes the design, the components and eve
 | `FileFilter` | `FileQuery.cs` | The criteria of the Files pane. Empty properties don't filter |
 | `FileQuery` | `FileQuery.cs` | Finds and counts files by a filter, and gives the values that the filter boxes offer |
 | `ChoiceList` | `ChoiceList.cs` | Several values as text, any of which fits, or all others after `not`. Reads and writes that text |
+| `CameraChoices`, `CameraInfo`, `CameraSelection` | `CameraChoices.cs` | What Camera, Make and Model offer, given what is chosen in the other two, and what a new choice takes out of them |
 | `QualityFilter`, `QualityLabels` | `QualityFilter.cs` | The Quality criterion: labels and limits |
 | `ConditionBuilder` | `ConditionBuilder.cs` | Makes the SQL condition of the SQL box from columns, comparisons and values |
 | `ViewColumn`, `ColumnType`, `ConditionOperator`, `Condition` | `ConditionBuilder.cs` | The parts it works with: a column of `file_view` and its type, a comparison, and one condition |
@@ -167,7 +168,7 @@ Each is a `UserControl` in `Panes`, connected to the window by `Attach(IWorkspac
 
 | Class | File | Responsibility |
 |---|---|---|
-| `MultiChoiceBox` | `MultiChoiceBox.xaml(.cs)` | A box for a `ChoiceList`: type the values or tick them. Used for Extensions, Kinds and Camera |
+| `MultiChoiceBox` | `MultiChoiceBox.xaml(.cs)` | A box for a `ChoiceList`: type the values or tick them. Used for Extensions, Kinds, Camera, Make and Model |
 | `QualityBox` | `QualityBox.xaml(.cs)` | The Quality criterion: presets, labels and limits |
 | `MeasureRange` | `MeasureRange.xaml(.cs)` | A lower and an upper limit, on a slider with two handles |
 | `FilesFilterChoice` | `FilesFilterChoice.cs` | "Only files matching the Files filters", the same on every pane that has it |
@@ -190,7 +191,7 @@ The map is a web page, `Map/map.html`, with Leaflet, shown in a WebView2.
 
 **A search.** `FilesPane.CurrentFilter` reads the boxes into a `FileFilter`. `FileQuery.Find` turns it into SQL with parameters and returns at most 100,000 `FileRow`s, and the total. The list, the map and the preview then show them.
 
-**The camera box.** `FileQuery.Values` gives the cameras in the database, the most common first, by the same SQL expression that the list shows and the filter compares. `MultiChoiceBox` offers them with `(none)` last. Ticking one rewrites the text, such as `Apple iPhone 6, Canon EOS 5D`, and `BuildWhere` parses that text into `IN` or `NOT IN`, ignoring case.
+**The camera boxes.** `FileQuery.Cameras` gives each camera in the database with its make and model, by the same SQL expressions that the list shows and the filter compares. `CameraChoices` works out from them what each `MultiChoiceBox` offers: what goes with the other two boxes, in alphabetical order with `(none)` last. When the user chooses something (`Chosen`), `Follow` takes out of the other two what no longer fits, so the three can't contradict each other. Ticking one rewrites the text, such as `Apple iPhone 6, Canon EOS 5D`, and `BuildWhere` parses that text into `IN` or `NOT IN`, ignoring case.
 
 **A long operation.** A pane calls `IWorkspace.RunBusy`, which disables the panes, shows the progress line with **Cancel**, and allows one operation at a time. Closing the window meanwhile cancels the operation first, and then closes.
 
@@ -229,6 +230,7 @@ The map is a web page, `Map/map.html`, with Leaflet, shown in a WebView2.
 | Class | Covers |
 |---|---|
 | `ScannerTests` | Rescans, best dates, places, content problems, cameras, and filters together |
+| `CameraChoicesTests` | Camera, make and model following each other |
 | `RobustnessTests` | Folders that can't be read, a database that can't be written to, and cancelling |
 | `PhotoDateTests` | Which date is chosen, and the forms of date that are understood |
 | `FileContentTests` | Recognising contents, and cut-off JPEGs |

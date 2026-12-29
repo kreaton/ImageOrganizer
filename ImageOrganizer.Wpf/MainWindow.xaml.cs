@@ -363,13 +363,13 @@ public partial class MainWindow : Window
             return text.Contains(separator) || text.Contains('"') || text.Contains('\n') ? $"\"{text.Replace("\"", "\"\"")}\"" : text;
         }
         var sb = new StringBuilder();
-        sb.AppendLine(string.Join(separator, "path", "name", "size", "best_date", "best_date_source", "kind", "content", "camera",
+        sb.AppendLine(string.Join(separator, "path", "name", "size", "best_date", "best_date_source", "kind", "content", "camera", "make", "model",
             "width", "height", "latitude", "longitude", "place", "region", "country", "problem", "sha256", "group",
             "quality", "sharpness", "brightness", "contrast"));
         foreach (var r in rows)
             sb.AppendLine(string.Join(separator, new object?[]
             {
-                r.Path, r.Name, r.Size, r.BestDate, r.BestDateSource, r.Kind, r.ContentType, r.Camera, r.Width, r.Height,
+                r.Path, r.Name, r.Size, r.BestDate, r.BestDateSource, r.Kind, r.ContentType, r.Camera, r.Make, r.Model, r.Width, r.Height,
                 r.Latitude, r.Longitude, r.Place, r.Region, r.Country, r.Problem, r.Sha256, r.Group == 0 ? null : r.Group,
                 r.Quality, r.Sharpness is { } s ? Math.Round(s) : null, r.Brightness is { } b ? Math.Round(b) : null,
                 r.Contrast is { } c ? Math.Round(c) : null,

@@ -31,6 +31,7 @@
                 <ComboBoxItem Content="{}{yyyy}\{yyyymmdd}" />
                 <ComboBoxItem Content="{}{kind}\{yyyy}\{mm}\{location}" />
                 <ComboBoxItem Content="{}{camera}\{contents}\{yyyy}\{mm}" />
+                <ComboBoxItem Content="{}{make}\{model}\{yyyy}" />
                 <ComboBoxItem Content="{}{country}\{region}\{place}\{yyyy}" />
                 <ComboBoxItem Content="{}{yyyy}\{mm} {location}" />
             </ComboBox>

@@ -39,7 +39,7 @@ public partial class ExportPane : UserControl
         SetDatesBox.IsChecked = settings.ExportSetDates;
         SkipCloudBox.IsChecked = settings.ExportSkipCloud;
         PatternHelp.Text = "Tokens: " + NamePattern.Help + ". {yyyy} {mm} {dd} {yyyymmdd} and {date:format} take the date chosen below. " +
-                           "A file without a value gets a word such as nodate, nolocation or nocamera; a part in [ ] is left out instead, as in [{location} - ]{name}. A name that is taken gets _1, _2 and so on.";
+                           "A file without a value gets a word such as nodate, nolocation, nocamera, nomake or nomodel; a part in [ ] is left out instead, as in [{location} - ]{name}. A name that is taken gets _1, _2 and so on.";
         _workspace = workspace;
         ShowVerb();
         IsVisibleChanged += (_, _) => ShowIfChanged();
